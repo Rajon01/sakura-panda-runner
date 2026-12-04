@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sakura Drift — 3D Panda Runner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Full-viewport 3D WebGL Canvas Container -->
+  <div id="game-container" aria-label="Sakura Drift 3D Game Canvas"></div>
+
+  <!-- Top HUD -->
+  <header id="hud" class="hud hidden" aria-live="polite">
+    <div class="hud-left">
+      <div class="stat-pill">
+        <span class="stat-label">SCORE</span>
+        <span id="hud-score" class="stat-value">0</span>
+      </div>
+      <div class="stat-pill best-pill">
+        <span class="stat-label">BEST</span>
+        <span id="hud-best" class="stat-value">0</span>
+      </div>
+      <div class="stat-pill stage-pill">
+        <span class="stat-label">BIOME</span>
+        <span id="hud-stage" class="stat-value">Sakura Tunnel</span>
+      </div>
+      <div class="stat-pill sakura-pill">
+        <span class="sakura-icon" aria-hidden="true">🌸</span>
+        <span id="hud-petals" class="stat-value">0</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-pill speed-pill" title="Current Glide Speed">
+        <span class="stat-label">PACE</span>
+        <span id="hud-speed" class="stat-value">1.0x</span>
+      </div>
+      <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Mute / Unmute (M)">
+        <span id="mute-icon">🔊</span>
+      </button>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (P)">
+        <span>⏸</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Biome Transition Banner -->
+  <div id="stage-banner" class="stage-banner hidden" aria-live="polite">
+    <span id="stage-banner-sub" class="stage-banner-sub">BIOME 1</span>
+    <span id="stage-banner-text" class="stage-banner-text">Entering Sakura Tunnel</span>
+  </div>
+
+  <!-- Floating Bonus Popup ("+50 Trick!" / "+30 Car Vault!") -->
+  <div id="trick-popup" class="trick-popup hidden" aria-hidden="true">+50 Trick!</div>
+
+  <!-- Start Screen Overlay -->
+  <main id="overlay-start" class="overlay active">
+    <div class="card start-card">
+      <div class="crest-badge">桜の旅 • SAKURA DRIFT</div>
+      <h1 class="title">Sakura Drift</h1>
+      <p class="subtitle">
+        Surf 3 lanes on a bamboo sled with a little sakura panda across 6 connected Japanese worlds—from Sakura Tunnels to Tokyo Streets &amp; Mount Fuji.
+      </p>
+
+      <div class="high-score-banner">
+        <span>Personal Best</span>
+        <strong id="start-best">0</strong>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-item">
+          <div class="key-group"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></div>
+          <span>Switch 3 lanes</span>
+        </div>
+        <div class="control-item">
+          <div class="key-group"><kbd>Space</kbd> or <kbd>↑</kbd></div>
+          <span>Jump / 2x Mid-air Trick &amp; Car Vault</span>
+        </div>
+        <div class="control-item">
+          <div class="key-group"><span class="touch-badge">Touch</span></div>
+          <span>Swipe L/R to steer • Tap/Swipe ↑ to jump</span>
+        </div>
+      </div>
+
+      <button id="btn-start" class="primary-btn" type="button">
+        <span>Start Ride</span>
+        <span class="btn-hint">Space / Enter</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Pause Overlay -->
+  <section id="overlay-pause" class="overlay hidden" aria-modal="true" role="dialog">
+    <div class="card compact-card">
+      <div class="crest-badge">休憩 • PAUSED</div>
+      <h2 class="card-title">Catch Your Breath</h2>
+      <div class="pause-stats">
+        <div><span>Score</span><strong id="pause-score">0</strong></div>
+        <div><span>Biome</span><strong id="pause-stage">Sakura Tunnel</strong></div>
+      </div>
+      <div class="btn-stack">
+        <button id="btn-resume" class="primary-btn" type="button">Resume Ride</button>
+        <button id="btn-pause-restart" class="secondary-btn" type="button">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Over Overlay -->
+  <section id="overlay-gameover" class="overlay hidden" aria-modal="true" role="dialog">
+    <div class="card gameover-card">
+      <div id="gameover-badge" class="crest-badge">落葉 • WIPEOUT</div>
+      <h2 class="card-title">Tumbled in the Petals!</h2>
+      <p id="new-record-banner" class="new-record hidden">✨ New High Score! ✨</p>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <span class="summary-label">Final Score</span>
+          <strong id="over-score" class="summary-value">0</strong>
+        </div>
+        <div class="summary-box">
+          <span class="summary-label">Biome Reached</span>
+          <strong id="over-stage" class="summary-value summary-stage">Sakura Tunnel</strong>
+        </div>
+        <div class="summary-box">
+          <span class="summary-label">Best Score</span>
+          <strong id="over-best" class="summary-value">0</strong>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btn-restart" class="primary-btn" type="button">
+          <span>Ride Again</span>
+          <span class="btn-hint">Space / R</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three.js CDN (zero external image/model/audio dependencies) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
